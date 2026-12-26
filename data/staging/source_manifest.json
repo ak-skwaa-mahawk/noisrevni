@@ -1,0 +1,55 @@
+{
+  "description": "Provenance and access-boundary catalog for external Gwich'in sources. Raw copyrighted PDFs, restricted audio, and bulk app exports remain outside version control.",
+  "sources": [
+    {
+      "id": "gsci_online_ak",
+      "sourceDoc": "GSCI Online Dictionary (gwichinlanguage.org/dictionary)",
+      "sourceTier": "app_import",
+      "dialectRegion": "AK_Western (Dinjii Zhuh K'yaa)",
+      "orthographyEra": "Modern (incl. Alexander & Alexander 2011)",
+      "licenseStatus": "Reference check · verify redistribution terms before bulk export",
+      "defaultStatus": "quarantined",
+      "ingestionRule": "Stage candidate forms for cross-check; require human audit before promotion to attested_ground."
+    },
+    {
+      "id": "gsci_ca_pdfs",
+      "sourceDoc": "GSCI / Canadian Gwich'in Publications (gwichin.ca)",
+      "sourceTier": "archival_ocr",
+      "dialectRegion": "CA_Eastern (Gwichyah & Teetł'it)",
+      "orthographyEra": "Modern / Topical Dict. (6th Ed., 2009)",
+      "licenseStatus": "Tribal / institutional copyright · keep full PDFs local",
+      "defaultStatus": "quarantined",
+      "ingestionRule": "Run OCR diacritic scanner for dropped ogoneks/tone marks; preserve dialect_region separately from AK_Western."
+    },
+    {
+      "id": "uaf_anla_drafts",
+      "sourceDoc": "UAF Alaska Native Language Archive (ANLA)",
+      "sourceTier": "archival_ocr",
+      "dialectRegion": "AK_Western (Circle, Fort Yukon, Yukon Flats)",
+      "orthographyEra": "Historical drafts (1979 Junior Dict., 1991 Topical, 1999 Stem File)",
+      "licenseStatus": "Archival non-commercial / permission-gated · store checksums only",
+      "defaultStatus": "quarantined",
+      "ingestionRule": "Keep 1979/1991/1999 era lineage separate from modern speaker-checked entries."
+    },
+    {
+      "id": "living_dictionaries_gwi",
+      "sourceDoc": "Living Dictionaries (livingdictionaries.app/gwichin, ISO gwi)",
+      "sourceTier": "app_import",
+      "dialectRegion": "Cross-dialect (tagged per entry)",
+      "orthographyEra": "Contemporary community web orthography",
+      "licenseStatus": "Third-party app terms · candidate projection only",
+      "defaultStatus": "quarantined",
+      "ingestionRule": "Treat exports as candidate projections for surface/dialect cross-checking only."
+    },
+    {
+      "id": "firstvoices_vuntut",
+      "sourceDoc": "FirstVoices (Vuntut Gwich'in)",
+      "sourceTier": "app_import",
+      "dialectRegion": "CA_Eastern (Vuntut / Old Crow)",
+      "orthographyEra": "Contemporary Vuntut orthography",
+      "licenseStatus": "Community-governed · never auto-promote",
+      "defaultStatus": "quarantined",
+      "ingestionRule": "Use for cadence/context cross-checks while keeping Vuntut dialect distinct from AK_Western."
+    }
+  ]
+}

@@ -9,7 +9,14 @@ import {
   Play,
   Shuffle,
 } from 'lucide-react';
+import workbenchConfig from '../../workbench.config.json';
+import {
+  buildSoloCuePayload,
+  filterSoloDeckSlice,
+} from '../bridge/groundBridge';
 import { SOLO_PROMPTS } from '../lib/data';
+
+const SITUATION_ONLY_KEY = `gwichin_solo_situation_only_${workbenchConfig.schemaVersion}`;
 
 const PACING_OPTIONS = [
   { seconds: 0, label: 'Off' },
@@ -19,11 +26,19 @@ const PACING_OPTIONS = [
 ];
 
 export const SoloPracticeView: React.FC = () => {
-  // Only audited prompts enter the live drill deck
-  const auditedDeck = useMemo(
-    () => SOLO_PROMPTS.filter((p) => p.auditStatus === 'audited'),
-    []
+  const modeOptions = useMemo(() => {
+    const unique = Array.from(new Set(SOLO_PROMPTS.map((p) => p.mode)));
+    return ['all', ...unique];
+  }, []);
+
+  const [modeFilter, setModeFilter] = useState<string>('all');
+
+  // Strictly attested_ground + audited prompts; never falls back to staging/quarantined cues
+  const slice = useMemo(
+    () => filterSoloDeckSlice(SOLO_PROMPTS, modeFilter),
+    [modeFilter]
   );
+  const auditedDeck = slice.eligible;
 
   const [deckOrder, setDeckOrder] = useState<string[]>(() =>
     auditedDeck.map((p) => p.id)
@@ -31,7 +46,30 @@ export const SoloPracticeView: React.FC = () => {
   const [index, setIndex] = useState(0);
   const [formRevealed, setFormRevealed] = useState(false);
   const [englishRevealed, setEnglishRevealed] = useState(false);
+  const [situationOnly, setSituationOnly] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SITUATION_ONLY_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [practicedIds, setPracticedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setDeckOrder(auditedDeck.map((p) => p.id));
+    setIndex(0);
+    setFormRevealed(false);
+    setEnglishRevealed(false);
+    setElapsed(0);
+  }, [auditedDeck]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SITUATION_ONLY_KEY, String(situationOnly));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [situationOnly]);
 
   // Strictly optional silence/pacing poller (defaults OFF, no grading or lecturing)
   const [paceSeconds, setPaceSeconds] = useState<number>(0);
@@ -44,7 +82,8 @@ export const SoloPracticeView: React.FC = () => {
       .filter((p): p is NonNullable<typeof p> => Boolean(p));
   }, [deckOrder, auditedDeck]);
 
-  const current = orderedPrompts[index] ?? orderedPrompts[0];
+  const current = orderedPrompts[index] ?? orderedPrompts[0] ?? null;
+  const cuePayload = current ? buildSoloCuePayload(current, situationOnly) : null;
 
   useEffect(() => {
     if (paceSeconds <= 0 || isPaused || orderedPrompts.length === 0) return;
@@ -90,7 +129,7 @@ export const SoloPracticeView: React.FC = () => {
     );
   };
 
-  const isDone = practicedIds.includes(current.id);
+  const isDone = current ? practicedIds.includes(current.id) : false;
   const progressPct = paceSeconds > 0 ? Math.min(100, (elapsed / paceSeconds) * 100) : 0;
 
   return (
@@ -156,12 +195,75 @@ export const SoloPracticeView: React.FC = () => {
             </button>
           )}
         </div>
-        <span className="text-ink-muted">
-          Audited cues only · no English shown on first paint
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setSituationOnly((prev) => !prev)}
+            className={`px-3 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+              situationOnly
+                ? 'bg-indigo-yukon text-white border-indigo-yukon'
+                : 'bg-surface text-ink-secondary border-line hover:text-ink hover:bg-surface-muted'
+            }`}
+          >
+            {situationOnly ? 'Situation-only mode: On' : 'Situation-only mode'}
+          </button>
+          <span className="text-ink-muted">
+            Audited cues only · no English shown on first paint
+          </span>
+        </div>
       </div>
 
-      {/* Main Drill Card */}
+      {/* Optional Slice Filter */}
+      {modeOptions.length > 2 && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-ink-muted">Room slice:</span>
+          <div className="flex flex-wrap items-center gap-1 p-0.5 bg-surface border border-line rounded-md">
+            {modeOptions.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setModeFilter(m)}
+                className={`px-2.5 py-1 rounded capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                  modeFilter === m
+                    ? 'bg-spruce text-white'
+                    : 'text-ink-secondary hover:bg-surface-muted'
+                }`}
+              >
+                {m === 'all' ? 'All attested' : m.replace(/_/g, ' ')}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Main Drill Card or Explicit Empty State */}
+      {!current || !cuePayload ? (
+        <div className="bg-surface border border-dashed border-ochre/70 rounded-lg p-10 text-center space-y-3">
+          <p className="font-serif text-2xl font-medium text-ink">
+            No attested ground cues in this slice
+          </p>
+          <p className="text-sm text-ink-secondary max-w-lg mx-auto leading-relaxed">
+            Solo Practice never falls back to quarantined, archival OCR, or app-import rows.
+            {(slice.excludedNonGroundCount > 0 || slice.excludedNonAuditedCount > 0) && (
+              <>
+                {' '}
+                Held back {slice.excludedNonGroundCount} non-ground and{' '}
+                {slice.excludedNonAuditedCount} non-audited item(s) for human review.
+              </>
+            )}
+          </p>
+          {modeFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setModeFilter('all')}
+              className="mt-2 inline-flex items-center px-4 py-2 text-xs font-medium bg-spruce text-white rounded-md hover:bg-spruce-hover transition-colors cursor-pointer"
+            >
+              Return to all attested cues
+            </button>
+          )}
+        </div>
+      ) : (
+      <>
       <div className="bg-surface border border-line rounded-lg overflow-hidden">
         {paceSeconds > 0 && (
           <div className="h-1 bg-canvas w-full">
@@ -176,17 +278,18 @@ export const SoloPracticeView: React.FC = () => {
           {/* Live Room Presence Metadata */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted mb-8">
             <span>
-              {current.roomState} · {current.participants}
+              {cuePayload.roomState} · {cuePayload.participants}
             </span>
             <span className="font-mono">
-              Cue {index + 1} / {orderedPrompts.length} · Stem {current.stem}
+              Cue {index + 1} / {orderedPrompts.length}
+              {cuePayload.morphology ? ` · Stem ${cuePayload.morphology.stem}` : ''}
             </span>
           </div>
 
           {/* Situation Cue */}
           <div className="text-center py-4 space-y-3">
             <p className="font-serif text-3xl sm:text-4xl font-medium text-ink text-balance">
-              {current.cue}
+              {cuePayload.cue}
             </p>
             <p className="text-sm text-ink-muted">
               Hold the scene in mind and speak it out loud before revealing.
@@ -197,25 +300,29 @@ export const SoloPracticeView: React.FC = () => {
           {formRevealed ? (
             <div className="mt-8 pt-8 border-t border-line text-center space-y-4">
               <div className="font-serif text-4xl sm:text-5xl font-semibold text-spruce">
-                {current.surface}
+                {cuePayload.surface}
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-ink-secondary">
-                <span className="font-mono">Cadence: {current.cadence}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">Stem: {current.stem}</span>
-              </div>
+              {cuePayload.morphology && (
+                <>
+                  <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-ink-secondary">
+                    <span className="font-mono">Cadence: {cuePayload.morphology.cadence}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">Stem: {cuePayload.morphology.stem}</span>
+                  </div>
 
-              <p className="text-sm text-ink-secondary max-w-lg mx-auto leading-relaxed">
-                {current.seamCue}
-              </p>
+                  <p className="text-sm text-ink-secondary max-w-lg mx-auto leading-relaxed">
+                    {cuePayload.morphology.seamCue}
+                  </p>
+                </>
+              )}
 
               {/* Stage 2 Reveal: Separately Gated English Gloss */}
               <div className="pt-4">
                 {englishRevealed ? (
                   <div className="inline-block bg-canvas border border-line rounded-md px-5 py-3 text-left max-w-md space-y-1">
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-sm font-medium text-ink">{current.english}</span>
+                      <span className="text-sm font-medium text-ink">{cuePayload.english}</span>
                       <button
                         type="button"
                         onClick={() => setEnglishRevealed(false)}
@@ -224,7 +331,7 @@ export const SoloPracticeView: React.FC = () => {
                         Hide
                       </button>
                     </div>
-                    <p className="text-xs text-ink-secondary leading-snug">{current.note}</p>
+                    <p className="text-xs text-ink-secondary leading-snug">{cuePayload.note}</p>
                   </div>
                 ) : (
                   <button
@@ -322,11 +429,15 @@ export const SoloPracticeView: React.FC = () => {
                 <span>{p.roomState}</span>
                 {practiced && <span className="text-spruce font-medium">Spoken</span>}
               </div>
-              <div className="mt-1.5 font-mono text-xs text-ink">{p.stem}</div>
+              <div className="mt-1.5 font-mono text-xs text-ink">
+                {situationOnly ? `Cue ${i + 1}` : p.stem}
+              </div>
             </button>
           );
         })}
       </div>
+      </>
+      )}
     </div>
   );
 };

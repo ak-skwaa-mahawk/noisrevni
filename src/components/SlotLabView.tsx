@@ -194,6 +194,7 @@ export const SlotLabView: React.FC<SlotLabViewProps> = ({
 
   const resetToFirstGround = () => {
     const first = groundVectors[0] ?? vectors[0];
+    setLatticeOpen(false);
     if (first) onLoadPreset(first);
   };
 
@@ -296,8 +297,7 @@ export const SlotLabView: React.FC<SlotLabViewProps> = ({
                       : 'bg-ochre-soft/60 text-ochre border-ochre/45 hover:bg-ochre-soft'
                   }`}
                 >
-                  {ev.surfaceGwichin}
-                  {v.parentVectorId !== null ? ` · from #${v.parentVectorId}` : ''}
+                  {ev.surfaceGwichin} · {v.parentVectorId !== null ? `Derived #${v.parentVectorId}` : 'Quarantined'}
                 </button>
               );
             })}
@@ -340,7 +340,10 @@ export const SlotLabView: React.FC<SlotLabViewProps> = ({
               {parentRecord && (
                 <button
                   type="button"
-                  onClick={() => onLoadPreset(parentRecord)}
+                  onClick={() => {
+                    setLatticeOpen(false);
+                    onLoadPreset(parentRecord);
+                  }}
                   className="inline-flex items-center gap-1 font-mono text-xs text-ochre hover:underline cursor-pointer"
                 >
                   <GitBranch className="w-3 h-3" />
@@ -502,16 +505,22 @@ export const SlotLabView: React.FC<SlotLabViewProps> = ({
                       const isStem = slot.zone === 'stem';
                       const isClf = slot.code === 'S10';
                       const allocated = isStem || Boolean(rawVal);
+                      const isAbsorbed =
+                        isClf &&
+                        draft.s10Classifier === 'd' &&
+                        evaluation.zones.resolvedClassifier === '';
                       const displayVal = isStem
                         ? evaluation.zones.resolvedStem
                         : isClf
-                        ? evaluation.zones.resolvedClassifier || (rawVal ? `${rawVal}→Ø` : '—')
+                        ? evaluation.zones.resolvedClassifier || (isAbsorbed ? 'd→Ø' : '—')
                         : rawVal || '—';
                       const hasChanged =
                         (isStem && evaluation.zones.resolvedStem !== draft.s11Stem) ||
-                        (isClf && draft.s10Classifier === 'd' && evaluation.zones.resolvedClassifier === '');
+                        isAbsorbed;
 
-                      const zoneStyle = !allocated
+                      const zoneStyle = isAbsorbed
+                        ? 'bg-ochre-soft/70 border-ochre/45 text-ochre'
+                        : !allocated
                         ? 'bg-transparent border-dashed border-line text-ink-muted/70'
                         : slot.zone === 'disjunct'
                         ? 'bg-spruce-soft border-spruce/30 text-spruce'
@@ -534,7 +543,7 @@ export const SlotLabView: React.FC<SlotLabViewProps> = ({
                             {displayVal}
                           </div>
                           <div className="mt-0.5 text-[11px] truncate opacity-75">
-                            {allocated ? slot.label : 'unallocated'}
+                            {isAbsorbed ? 'fused into S11' : allocated ? slot.label : 'unallocated (Ø)'}
                           </div>
                         </div>
                       );

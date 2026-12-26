@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "latticeVersion": "v1.0_athabaskan_11slot",
+  "invariants": {
+    "hardSeparateGroundAndProjection": true,
+    "quarantineShelfStyle": "dashed_ochre",
+    "fusionSeamLabel": "fused into S11",
+    "fusionDisplayToken": "d→Ø",
+    "unallocatedDisplayToken": "unallocated (Ø)",
+    "auditLedgerMode": "read_only_non_blocking",
+    "invertTvIsContrastLensOnly": true
+  },
+  "soloPractice": {
+    "auditedOnly": true,
+    "allowedSourceTiers": ["attested_ground"],
+    "hideEnglishByDefault": true,
+    "situationOnlyToggleEnabled": true,
+    "persistSituationOnly": true,
+    "optionalPacingTimerDefaultSeconds": 0,
+    "forbiddenFieldsInPromptPayload": [
+      "registerTag",
+      "register_tag",
+      "contactGloss",
+      "contact_gloss",
+      "sourceCitation",
+      "sourceDoc"
+    ]
+  },
+  "provenance": {
+    "sourceTiers": [
+      "attested_ground",
+      "archival_ocr",
+      "app_import",
+      "derived_projection"
+    ],
+    "requireSourceCitation": true,
+    "requireDialectTag": true,
+    "forceQuarantineOnPropose": true,
+    "promotionBar": {
+      "requiredProof": [
+        "speaker_check",
+        "audio_or_citation_match",
+        "cross_source_witness"
+      ],
+      "lintOnlyIsInsufficient": true,
+      "preserveWitnessesOnCollision": true
+    }
+  }
+}

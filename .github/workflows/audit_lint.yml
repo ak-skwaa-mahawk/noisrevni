@@ -1,0 +1,38 @@
+name: Workbench Audit Lint
+
+on:
+  pull_request:
+    paths:
+      - 'data/ground/**'
+      - 'src/bridge/**'
+      - 'scripts/**'
+      - 'workbench.config.json'
+      - 'gwichin_solo.py'
+      - 'slot_engine.py'
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/ground/**'
+      - 'src/bridge/**'
+      - 'scripts/**'
+      - 'workbench.config.json'
+      - 'gwichin_solo.py'
+      - 'slot_engine.py'
+
+jobs:
+  audit-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx tsx scripts/audit_lint.ts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/gwichin_solo_bridge.py --export-check
+      - run: python3 scripts/gwichin_solo_bridge.py | diff -u data/ground/solo_session.json -

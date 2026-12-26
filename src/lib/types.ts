@@ -11,6 +11,23 @@ export type RegisterTag =
   | 'loan_contact'
   | 'community_pending';
 
+export type SourceTier =
+  | 'attested_ground'
+  | 'archival_ocr'
+  | 'app_import'
+  | 'derived_projection';
+
+export interface SourceManifestItem {
+  id: string;
+  sourceDoc: string;
+  sourceTier: SourceTier;
+  dialectRegion: string;
+  orthographyEra: string;
+  licenseStatus: string;
+  defaultStatus: VerificationStatus;
+  ingestionRule: string;
+}
+
 export interface VerbSlotVector {
   id: number;
   parentVectorId: number | null;
@@ -33,6 +50,7 @@ export interface VerbSlotVector {
   communityTag: string;
   sourceCitation: string;
   registerTag: RegisterTag;
+  sourceTier?: SourceTier;
   contactGloss?: string | null;
   cadenceHint?: string | null;
   auditStatus: VerificationStatus;
@@ -146,6 +164,7 @@ export interface LexiconSeedEntry {
   notes: string;
   stemHint?: string;
   registerTag?: RegisterTag;
+  sourceTier?: SourceTier;
   contactGloss?: string;
   relatedHeadword?: string;
   vectorId?: number;
@@ -164,6 +183,7 @@ export interface SoloPrompt {
   surface: string;
   english: string;
   note: string;
+  sourceTier?: SourceTier;
   auditStatus: VerificationStatus;
 }
 

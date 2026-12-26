@@ -394,6 +394,7 @@ export function invertVector(
     englishGloss: derivedGloss,
     sourceCitation: `Derived via T(V) from vector_id=${parentId ?? 'sandbox'}`,
     registerTag: 'derived_projection',
+    sourceTier: 'derived_projection',
     auditStatus: 'quarantined',
     createdAtAk: nowAlaskaIso(),
   };
@@ -595,14 +596,30 @@ export function inspectSeamBoundaries(v: VerbSlotVector): SeamCue[] {
     const triggerParts = [v.s05DirectObject, v.s07Qualifier, v.s08ModeAspect, v.s09Subject]
       .filter(Boolean)
       .join('·');
+    const hasGlottal = /['ʼ]/.test(ev.zones.conjunctInner);
+    const hasTone = /[àèìòù]/.test(ev.zones.conjunctInner);
+    const kind =
+      ev.collisions.length > 0
+        ? 'fusion'
+        : hasGlottal
+        ? 'glottal'
+        : hasTone
+        ? 'tone'
+        : 'conjunct';
+    const note =
+      ev.collisions.length > 0
+        ? `Active collision at S09/S10–S11 seam (${triggerParts || ev.zones.conjunctInner}).`
+        : hasGlottal
+        ? 'Glottal catch inside the conjunct zone ahead of the stem.'
+        : hasTone
+        ? 'Low-tone mark appears inside the conjunct prefix.'
+        : 'Inner person/mode prefixes feed directly into S11.';
+
     cues.push({
       zoneLabel: 'Conjunct engine',
       surface: ev.zones.conjunctInner,
-      kind: ev.collisions.length > 0 ? 'fusion' : 'conjunct',
-      note:
-        ev.collisions.length > 0
-          ? `Active collision at S09/S10–S11 seam (${triggerParts || ev.zones.conjunctInner}).`
-          : 'Inner person/mode prefixes feed directly into S11.',
+      kind,
+      note,
     });
   }
 
@@ -693,6 +710,15 @@ export function runGuardrailChecks(
         rule: 'Un-audited solo cue',
         target: `Solo prompt (${p.surface})`,
         detail: 'Quarantined or unverified form is present in the live Solo drill deck.',
+      });
+    }
+    if (p.sourceTier && p.sourceTier !== 'attested_ground') {
+      findings.push({
+        id: `solo-tier-${p.id}`,
+        severity: 'warn',
+        rule: 'Non-ground source_tier in Solo',
+        target: `Solo prompt (${p.surface})`,
+        detail: `Cue carries source_tier='${p.sourceTier}'. Only attested_ground belongs in live Solo drills.`,
       });
     }
   }

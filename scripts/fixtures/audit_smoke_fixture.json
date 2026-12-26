@@ -1,0 +1,115 @@
+{
+  "description": "Deterministic synthetic fixtures for scripts/audit_lint.ts smoke tests",
+  "syntheticVectors": [
+    {
+      "id": 990,
+      "parentVectorId": null,
+      "s01Preverb": "",
+      "s02Iterative": "",
+      "s03Distributive": "",
+      "s04Incorporated": "",
+      "s05DirectObject": "yee",
+      "s06DeicticSubject": "",
+      "s07Qualifier": "t'in",
+      "s08ModeAspect": "",
+      "s09Subject": "",
+      "s10Classifier": "",
+      "s11Stem": "dhan",
+      "rootId": "AFFECTION_DHAN",
+      "stemClass": "stative_affection",
+      "modeAspectTag": "IMPF",
+      "englishGloss": "test uncited entry",
+      "dialectTag": "AK_Western",
+      "communityTag": "Circle_99733",
+      "sourceCitation": "Unverified / Needs Audit",
+      "registerTag": "derived_projection",
+      "auditStatus": "quarantined",
+      "createdAtAk": "2026-12-26T00:00:00 AK"
+    },
+    {
+      "id": 991,
+      "parentVectorId": 1,
+      "s01Preverb": "",
+      "s02Iterative": "",
+      "s03Distributive": "",
+      "s04Incorporated": "",
+      "s05DirectObject": "yee",
+      "s06DeicticSubject": "",
+      "s07Qualifier": "t'in",
+      "s08ModeAspect": "",
+      "s09Subject": "",
+      "s10Classifier": "",
+      "s11Stem": "dhan",
+      "rootId": "AFFECTION_DHAN",
+      "stemClass": "stative_affection",
+      "modeAspectTag": "IMPF",
+      "englishGloss": "[Inverted] she loves him",
+      "dialectTag": "AK_Western",
+      "communityTag": "Circle_99733",
+      "sourceCitation": "Derived via T(V) fixture",
+      "registerTag": "derived_projection",
+      "auditStatus": "quarantined",
+      "createdAtAk": "2026-12-26T00:00:00 AK"
+    }
+  ],
+  "classifierCases": [
+    { "name": "empty S10 (Ø) stays unallocated", "s10Classifier": "", "s11Stem": "dhan", "expectAbsorbed": false, "expectResolvedStem": "dhan" },
+    { "name": "middle l- surfaces cleanly", "s10Classifier": "l", "s11Stem": "dhan", "expectAbsorbed": false, "expectResolvedStem": "dhan" },
+    { "name": "causative ł- devoices without absorption", "s10Classifier": "ł", "s11Stem": "zhan", "expectAbsorbed": false, "expectResolvedStem": "shan" },
+    { "name": "d- + dh- absorbs to ddh-", "s10Classifier": "d", "s11Stem": "dhan", "expectAbsorbed": true, "expectResolvedStem": "ddhan" },
+    { "name": "d- + glottal ' absorbs to t'-", "s10Classifier": "d", "s11Stem": "'ąįį", "expectAbsorbed": true, "expectResolvedStem": "t'ąįį" },
+    { "name": "d- + zh- absorbs to j-", "s10Classifier": "d", "s11Stem": "zhan", "expectAbsorbed": true, "expectResolvedStem": "jan" },
+    { "name": "d- + non-fusing stem t- stays unabsorbed", "s10Classifier": "d", "s11Stem": "tsuu", "expectAbsorbed": false, "expectResolvedStem": "tsuu" },
+    { "name": "d- + low-tone gh- absorbs cleanly without escaping", "s10Classifier": "d", "s11Stem": "ghùh", "expectAbsorbed": true, "expectResolvedStem": "gùh" }
+  ],
+  "tierGatingCases": [
+    { "id": "fx-ground-ok", "sourceTier": "attested_ground", "auditStatus": "audited", "expectEligible": true },
+    { "id": "fx-ground-quarantined", "sourceTier": "attested_ground", "auditStatus": "quarantined", "expectEligible": false },
+    { "id": "fx-ocr-audited", "sourceTier": "archival_ocr", "auditStatus": "audited", "expectEligible": false },
+    { "id": "fx-app-audited", "sourceTier": "app_import", "auditStatus": "audited", "expectEligible": false },
+    { "id": "fx-derived-audited", "sourceTier": "derived_projection", "auditStatus": "audited", "expectEligible": false }
+  ],
+  "promotionCases": [
+    {
+      "id": "fx-promo-lint-only",
+      "sourceTier": "archival_ocr",
+      "lintPassed": true,
+      "proof": { "speaker_check": false, "audio_or_citation_match": false, "cross_source_witness": false },
+      "expectEligible": false
+    },
+    {
+      "id": "fx-promo-missing-witness",
+      "sourceTier": "app_import",
+      "lintPassed": true,
+      "proof": { "speaker_check": true, "audio_or_citation_match": true, "cross_source_witness": false },
+      "expectEligible": false
+    },
+    {
+      "id": "fx-promo-full-proof",
+      "sourceTier": "archival_ocr",
+      "lintPassed": true,
+      "proof": { "speaker_check": true, "audio_or_citation_match": true, "cross_source_witness": true },
+      "expectEligible": true
+    }
+  ],
+  "witnessCollisionCases": [
+    {
+      "id": "fx-w1",
+      "surface": "fixture-tokenʼa",
+      "sourceDoc": "ANLA 1979 (synthetic fixture)",
+      "pageRef": "p.1",
+      "dialectTag": "AK_Western",
+      "sourceTier": "archival_ocr",
+      "auditStatus": "quarantined"
+    },
+    {
+      "id": "fx-w2",
+      "surface": "fixture-token'a",
+      "sourceDoc": "FirstVoices (synthetic fixture)",
+      "pageRef": "entry-2",
+      "dialectTag": "Vuntut_YT",
+      "sourceTier": "app_import",
+      "auditStatus": "quarantined"
+    }
+  ]
+}

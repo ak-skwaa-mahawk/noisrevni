@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceId": "gsci_online_ak",
+  "defaultDialectTag": "AK_Western",
+  "defaultOrthographyEra": "Modern (incl. Alexander & Alexander 2011)",
+  "localRawDir": "data/staging/local_raw/",
+  "policy": "Commit only SHA-256 checksums, row counts, and missing-proof aggregates. Keep raw GSCI exports and archival PDFs outside version control.",
+  "batches": []
+}

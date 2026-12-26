@@ -1,0 +1,92 @@
+{
+  "auditFlags": [],
+  "latticeVersion": "v1.0_athabaskan_11slot",
+  "mode": "ground_only",
+  "schemaVersion": "1.0.0",
+  "situationCues": [
+    {
+      "auditStatus": "audited",
+      "cadence": "daa · teik",
+      "cue": "Point to something red across the room",
+      "english": "it is red",
+      "id": "stative-red",
+      "note": "Verb form, not a standalone adjective.",
+      "participants": "1 observer · inanimate thing",
+      "roomState": "Object in plain view",
+      "seamCue": "Stative prefix daa- opens directly onto stem -teik.",
+      "sourceTier": "attested_ground",
+      "stem": "-teik",
+      "surface": "daateik"
+    },
+    {
+      "auditStatus": "audited",
+      "cadence": "na · tsal  /  jidii · tsal",
+      "cue": "Notice a small object beside a larger one",
+      "english": "it is little / something little",
+      "id": "stative-little",
+      "note": "Modifies nouns by following them, or stands as a neuter verb.",
+      "participants": "1 observer · small item",
+      "roomState": "Comparing scale",
+      "seamCue": "Stative qualifier tsal holds steady whether standalone or following jidii.",
+      "sourceTier": "attested_ground",
+      "stem": "-tsal",
+      "surface": "natsal / jidii tsal"
+    },
+    {
+      "auditStatus": "audited",
+      "cadence": "i · vyaa",
+      "cue": "Watch someone swimming steadily along",
+      "english": "he/she is swimming (along)",
+      "id": "action-swim",
+      "note": "Progressive stem; distinct from a fish swimming.",
+      "participants": "3SG person in transit",
+      "roomState": "Motion along water",
+      "seamCue": "Progressive vowel i- carries straight into voiced onset vy-.",
+      "sourceTier": "attested_ground",
+      "stem": "-vyàa",
+      "surface": "ivyaa"
+    },
+    {
+      "auditStatus": "audited",
+      "cadence": "nee · hii · vik",
+      "cue": "Someone swimming back and forth in the eddy",
+      "english": "he/she is swimming around",
+      "id": "action-swim-around",
+      "note": "Perambulative aspectual variant.",
+      "participants": "3SG person circling",
+      "roomState": "Motion around an area",
+      "seamCue": "Perambulative nee-hii- shifts aspect ahead of stem -vik.",
+      "sourceTier": "attested_ground",
+      "stem": "-vik",
+      "surface": "neehiivik"
+    },
+    {
+      "auditStatus": "audited",
+      "cadence": "yaan · daii",
+      "cue": "Two people recognizing each other in the room",
+      "english": "he/she is acquainted with her/him",
+      "id": "relational-know",
+      "note": "Core verb carries both participants.",
+      "participants": "3SG ↔ 3SG",
+      "roomState": "Shared presence",
+      "seamCue": "Both participants ride inside the single prefix shell yaan-.",
+      "sourceTier": "attested_ground",
+      "stem": "-ndaii",
+      "surface": "yaandaii"
+    },
+    {
+      "auditStatus": "audited",
+      "cadence": "vi · zrìi'",
+      "cue": "Refer to the knife belonging to him on the bench",
+      "english": "his knife",
+      "id": "possessed-knife",
+      "note": "Possessed low tone shifts after the second set of consonants.",
+      "participants": "3SG possessor · tool",
+      "roomState": "Item held by someone",
+      "seamCue": "Low tone lands after the second consonant cluster; close cleanly on the glottal stop.",
+      "sourceTier": "attested_ground",
+      "stem": "srìi",
+      "surface": "vizrìi'"
+    }
+  ]
+}
