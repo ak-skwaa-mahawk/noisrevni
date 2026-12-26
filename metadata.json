@@ -1,0 +1,6 @@
+{
+  "name": "Dinjii Zhuh K'yaa Workbench",
+  "description": "Provenance-first lexical archive, 11-slot mathematical verb morphology engine, GSCI sound chart, and stewardship ledger for Western Alaskan Gwich'in (Circle / Yukon Flats dialect).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
