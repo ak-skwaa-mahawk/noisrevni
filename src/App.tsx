@@ -576,6 +576,13 @@ export default function App() {
             >
               Audit Ledger &amp; Stewardship
             </button>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://twomilesolutions.com"
+              className="text-ink-secondary hover:text-ink hover:underline whitespace-nowrap"
+            >
+              Two Mile Solutions
+            </a>
           </div>
           <div>
             All Gwich’in language content remains the sovereign cultural heritage of the Gwich’in Nation.
